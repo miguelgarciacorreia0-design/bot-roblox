@@ -1,8 +1,8 @@
+import os
 import time
 import requests
 
-# --- PREENCHA APENAS AS DUAS LINHAS ABAIXO ---
-API_KEY = "API_KEY =os.environ.get("ROBLOX_API_KEY")"
+API_KEY = os.environ.get("ROBLOX_API_KEY")
 GROUP_ID = "292961119"
 ROLE_ID = "928412145"
 
