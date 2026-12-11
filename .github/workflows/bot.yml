@@ -5,6 +5,9 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   executar-bot:
     runs-on: ubuntu-latest
@@ -21,4 +24,14 @@ jobs:
         run: pip install requests
 
       - name: Rodar Bot
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
         run: python MeuBot/bot.py
+
+      - name: Manter repositorio ativo para sempre
+        run: |
+          date +%Y-%m-%d > .ativo
+          git config user.name "Bot Roblox"
+          git config user.email "bot@https://github.com"
+          git add .ativo
+          git diff --staged --quiet || (git commit -m "Keep alive" && git push)
