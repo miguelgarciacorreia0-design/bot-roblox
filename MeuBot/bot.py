@@ -7,7 +7,6 @@ GROUP_ID = "292961119"
 ROLE_ID = "928412145"
 
 HEADERS = {"x-api-key": API_KEY, "Content-Type": "application/json"}
-
 DOMINIO = "https://apis.roblox." + "com/cloud/v2"
 BASE_URL = f"{DOMINIO}/groups/{GROUP_ID}"
 
@@ -15,46 +14,34 @@ BASE_URL = f"{DOMINIO}/groups/{GROUP_ID}"
 def processar_pedidos():
   url_pedidos = f"{BASE_URL}/join-requests"
   resposta = requests.get(url_pedidos, headers=HEADERS)
-
   if resposta.status_code != 200:
-    print(f"Erro ao buscar pedidos: {resposta.status_code} - {resposta.text}")
+    print(f"Erro ao buscar: {resposta.status_code} - {resposta.text}")
     return
 
   pedidos = resposta.json().get("groupJoinRequests", [])
-
-  if not pedidos:
-    return
-
   for pedido in pedidos:
     user_id = pedido.get("user").split("/")[-1]
     request_path = pedido.get("path")
-
-    print(f"Novo pedido encontrado! Usuário ID: {user_id}")
-
     url_aceitar = f"{DOMINIO}/{request_path}:accept"
-    res_aceitar = requests.post(url_aceitar, headers=HEADERS, json={})
 
-    if res_aceitar.status_code == 200:
+    if requests.post(url_aceitar, headers=HEADERS, json={}).status_code == 200:
       print(f"Usuário {user_id} aceito!")
       time.sleep(2)
-
       url_cargo = f"{BASE_URL}/memberships/{user_id}"
-      payload_cargo = {"role": f"groups/{GROUP_ID}/roles/{ROLE_ID}"}
-      res_cargo = requests.patch(url_cargo, headers=HEADERS, json=payload_cargo)
-
+      payload = {"role": f"groups/{GROUP_ID}/roles/{ROLE_ID}"}
+      res_cargo = requests.patch(url_cargo, headers=HEADERS, json=payload)
       if res_cargo.status_code == 200:
-        print(f"Cargo {ROLE_ID} entregue com sucesso para {user_id}!")
-      else:
-        print(f"Erro ao dar cargo: {res_cargo.status_code} - {res_cargo.text}")
-    else:
-      print(f"Erro ao aceitar: {res_aceitar.status_code} - {res_aceitar.text}")
+        print(f"Cargo {ROLE_ID} entregue para {user_id}!")
 
 
-print("Bot iniciado! Monitorando pedidos...")
-while True:
+tempo_final = time.time() + 280
+print("Iniciando ciclo de monitoramento (a cada 20s)...")
+
+while time.time() < tempo_final:
   try:
     processar_pedidos()
   except Exception as e:
-    print(f"Erro inesperado: {e}")
+    print(f"Erro: {e}")
+  time.sleep(20)
 
-  time.sleep(10)
+print("Ciclo concluído!")
