@@ -42,6 +42,6 @@ while time.time() < tempo_final:
     processar_pedidos()
   except Exception as e:
     print(f"Erro: {e}")
-  time.sleep(5)
+  time.sleep(2)
 
 print("Ciclo concluído!")
